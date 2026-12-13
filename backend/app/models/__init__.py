@@ -1,4 +1,4 @@
-"""ORM model exports for LEKHATRACE AI (all 21 domain tables)."""
+"""ORM model exports for all registered LEKHATRACE AI domain tables."""
 
 from app.core.database import Base
 from app.models.account import Account, AccountType, NormalBalance
@@ -13,6 +13,8 @@ from app.models.document import Document, DocumentStatus
 from app.models.upload_operation import UploadOperation, UploadOperationStatus
 from app.models.gst_reconciliation import GstMatchStatus, GstReconciliation
 from app.models.gstr2b import Gstr2bRecord
+from app.models.financial_intelligence import (ExceptionFinding, ExceptionFindingEvidence,
+                                               ExceptionFindingHistory, FinancialIntelligenceScan)
 from app.models.invoice import Invoice, InvoiceExtraction, InvoiceLineItem, InvoiceStatus
 from app.models.invoice_evidence import InvoiceFieldEvidence, VerificationStatus
 from app.models.invoice_processing import InvoiceProcessingJob, InvoiceReviewHistory, ProcessingStatus
@@ -47,6 +49,10 @@ __all__ = [
     "GstMatchStatus",
     "GstReconciliation",
     "Gstr2bRecord",
+    "ExceptionFinding",
+    "ExceptionFindingEvidence",
+    "ExceptionFindingHistory",
+    "FinancialIntelligenceScan",
     "Invoice",
     "InvoiceExtraction",
     "InvoiceFieldEvidence",

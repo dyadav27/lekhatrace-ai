@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, FormEvent } from 'react'
 import {
-  Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowRightLeft, BookOpenCheck, Check, ChevronDown,
+  Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowRightLeft, BookOpenCheck, BrainCircuit, Check, ChevronDown,
   Clock3, CloudUpload, FileImage, FileText, History, Landmark, LoaderCircle, LogOut,
   Menu, Plus, RefreshCw, Search, ShieldCheck, Sparkles, Upload, X,
 } from 'lucide-react'
@@ -10,6 +10,7 @@ import './App.css'
 import './pages/MarketingPages.css'
 import { AccountingReview } from './AccountingReview'
 import { BankReconciliation } from './BankReconciliation'
+import { FinancialIntelligence } from './FinancialIntelligence'
 import { CompanySelectionPage, LandingPage, LoginPage, SignupPage } from './pages/MarketingPages'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
@@ -82,7 +83,7 @@ function AppRoutes() {
   const path = location.pathname
   const reviewMatch = path.match(/^\/app\/review\/([^/]+)\/?$/)
   const selectedId = reviewMatch ? decodeURIComponent(reviewMatch[1]) : ''
-  const view: 'dashboard' | 'inbox' | 'review' | 'accounting' | 'vendors' | 'banking' = reviewMatch ? 'review' : path === '/app/accounting' ? 'accounting' : path === '/app/invoices' ? 'inbox' : path === '/app/vendors' ? 'vendors' : path === '/app/banking' ? 'banking' : 'dashboard'
+  const view: 'dashboard' | 'inbox' | 'review' | 'accounting' | 'vendors' | 'banking' | 'financial-intelligence' = reviewMatch ? 'review' : path === '/app/accounting' ? 'accounting' : path === '/app/invoices' ? 'inbox' : path === '/app/vendors' ? 'vendors' : path === '/app/banking' ? 'banking' : path === '/app/financial-intelligence' ? 'financial-intelligence' : 'dashboard'
   const [processing, setProcessing] = useState<Processing | null>(null)
   const [activeField, setActiveField] = useState('invoice_number')
   const [edits, setEdits] = useState<Record<string, string>>({})
@@ -285,10 +286,10 @@ function AppRoutes() {
   const displayName = selected ? processing?.extraction.invoice_number && typeof processing.extraction.invoice_number === 'object' ? String((processing.extraction.invoice_number as Value).value || selected.filename) : selected.filename : ''
 
   const isProtectedPath = path === '/select-company' || path === '/app' || path.startsWith('/app/')
-  const validAppPath = path === '/app' || ['/app/invoices', '/app/accounting', '/app/vendors', '/app/banking'].includes(path) || Boolean(reviewMatch)
-  const go = (target: 'dashboard' | 'inbox' | 'accounting' | 'vendors' | 'banking') => {
+  const validAppPath = path === '/app' || ['/app/invoices', '/app/accounting', '/app/vendors', '/app/banking', '/app/financial-intelligence'].includes(path) || Boolean(reviewMatch)
+  const go = (target: 'dashboard' | 'inbox' | 'accounting' | 'vendors' | 'banking' | 'financial-intelligence') => {
     setMobileNavOpen(false)
-    navigate(({ dashboard: '/app', inbox: '/app/invoices', accounting: '/app/accounting', vendors: '/app/vendors', banking: '/app/banking' })[target])
+    navigate(({ dashboard: '/app', inbox: '/app/invoices', accounting: '/app/accounting', vendors: '/app/vendors', banking: '/app/banking', 'financial-intelligence': '/app/financial-intelligence' })[target])
   }
   const selectCompany = (id: string) => {
     sessionStorage.setItem('lekhatrace_company_id', id)
@@ -311,12 +312,12 @@ function AppRoutes() {
     <aside className={`sidebar ${mobileNavOpen ? 'sidebar-open' : ''}`}>
       <div className="sidebar-brand-row"><Link className="brand" to="/app" onClick={() => go('dashboard')}><span className="brand-mark small">L</span><span>LekhaTrace<span className="brand-ai"> AI</span></span></Link><span className="sidebar-workspace-tag">ACCOUNTING WORKSPACE</span></div>
       <div className="company-select-wrap"><span className="nav-label">COMPANY</span><label className="company-select"><span className="company-avatar">{company?.name?.slice(0, 1) || 'C'}</span><select aria-label="Select company" value={companyId} onChange={(event) => selectCompany(event.target.value)}>{companies.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select><ChevronDown size={15} /></label>{company?.gstin && <span className="gstin-label">GSTIN · {company.gstin}</span>}</div>
-      <nav className="side-nav" aria-label="Main navigation"><span className="nav-label">WORKSPACE</span><button className={`nav-link ${view === 'dashboard' ? 'active' : ''}`} onClick={() => go('dashboard')}><Activity size={17} />Overview</button><button className={`nav-link ${view === 'inbox' ? 'active' : ''}`} onClick={() => go('inbox')}><FileText size={17} />Invoices<span className="nav-count">{inbox.total}</span></button><button className={`nav-link ${view === 'inbox' && filter === 'NEEDS_REVIEW' ? 'active' : ''}`} onClick={() => { setFilter('NEEDS_REVIEW'); go('inbox') }}><Clock3 size={17} />Review queue<span className="nav-count">{inbox.metrics.NEEDS_REVIEW || 0}</span></button><button className={`nav-link ${view === 'accounting' ? 'active' : ''}`} onClick={() => go('accounting')}><BookOpenCheck size={17} />Accounting</button><button className={`nav-link ${view === 'banking' ? 'active' : ''}`} onClick={() => go('banking')}><ArrowRightLeft size={17} />Bank reconciliation</button><button className={`nav-link ${view === 'vendors' ? 'active' : ''}`} onClick={() => go('vendors')}><Landmark size={17} />Vendors</button></nav>
+      <nav className="side-nav" aria-label="Main navigation"><span className="nav-label">WORKSPACE</span><button className={`nav-link ${view === 'dashboard' ? 'active' : ''}`} onClick={() => go('dashboard')}><Activity size={17} />Overview</button><button className={`nav-link ${view === 'inbox' ? 'active' : ''}`} onClick={() => go('inbox')}><FileText size={17} />Invoices<span className="nav-count">{inbox.total}</span></button><button className={`nav-link ${view === 'inbox' && filter === 'NEEDS_REVIEW' ? 'active' : ''}`} onClick={() => { setFilter('NEEDS_REVIEW'); go('inbox') }}><Clock3 size={17} />Review queue<span className="nav-count">{inbox.metrics.NEEDS_REVIEW || 0}</span></button><button className={`nav-link ${view === 'accounting' ? 'active' : ''}`} onClick={() => go('accounting')}><BookOpenCheck size={17} />Accounting</button><button className={`nav-link ${view === 'banking' ? 'active' : ''}`} onClick={() => go('banking')}><ArrowRightLeft size={17} />Bank reconciliation</button><button className={`nav-link ${view === 'financial-intelligence' ? 'active' : ''}`} onClick={() => go('financial-intelligence')}><BrainCircuit size={17} />Financial intelligence</button><button className={`nav-link ${view === 'vendors' ? 'active' : ''}`} onClick={() => go('vendors')}><Landmark size={17} />Vendors</button></nav>
       <div className="sidebar-bottom"><div className="help-card"><ShieldCheck size={17} /><span><strong>Evidence stays visible</strong><small>Values link to their invoice source.</small></span></div><button className="profile-button" onClick={clearSession}><span className="user-avatar">{user?.full_name.slice(0, 1)}</span><span className="profile-name"><strong>{user?.full_name}</strong><small>{user?.email}</small></span><LogOut size={16} /><span className="profile-signout-label">Sign out</span></button></div>
     </aside>
-    <main className="main-area"><header className="topbar"><button className="mobile-nav-toggle" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={20} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>{view === 'review' ? 'Invoice review' : view === 'accounting' ? 'Accounting review' : view === 'banking' ? 'Bank reconciliation' : view === 'vendors' ? 'Vendors' : view === 'dashboard' ? 'Overview' : 'Invoices'}</strong></div><div className="topbar-right"><span className="topbar-company">{company?.name}</span><span className="privacy-pill"><ShieldCheck size={15} /> Private workspace</span><span className="topbar-avatar">{user?.full_name.slice(0, 1)}</span></div></header>
+    <main className="main-area"><header className="topbar"><button className="mobile-nav-toggle" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={20} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>{view === 'review' ? 'Invoice review' : view === 'accounting' ? 'Accounting review' : view === 'banking' ? 'Bank reconciliation' : view === 'financial-intelligence' ? 'Financial intelligence' : view === 'vendors' ? 'Vendors' : view === 'dashboard' ? 'Overview' : 'Invoices'}</strong></div><div className="topbar-right"><span className="topbar-company">{company?.name}</span><span className="privacy-pill"><ShieldCheck size={15} /> Private workspace</span><span className="topbar-avatar">{user?.full_name.slice(0, 1)}</span></div></header>
       {pageError && <div className="alert alert-error global-error"><AlertCircle size={17} /><span>{pageError}</span><button onClick={() => setPageError('')} aria-label="Dismiss"><X size={16} /></button></div>}
-      {view === 'accounting' ? <AccountingReview items={inbox.items} api={api} onBack={() => go('dashboard')} onReview={(documentId) => { openReview(documentId) }} /> : view === 'banking' ? <BankReconciliation api={api} /> : view === 'vendors' ? <section className="page-content">
+      {view === 'accounting' ? <AccountingReview items={inbox.items} api={api} onBack={() => go('dashboard')} onReview={(documentId) => { openReview(documentId) }} /> : view === 'banking' ? <BankReconciliation api={api} /> : view === 'financial-intelligence' ? <FinancialIntelligence api={api} /> : view === 'vendors' ? <section className="page-content">
         <header className="page-heading"><div><p className="eyebrow">COMPANY DIRECTORY</p><h1>Vendors</h1><p className="page-subtitle">Supplier records available to {company?.name || 'this company'}.</p></div></header>
         <section className="documents-panel vendor-panel"><div className="vendor-table-head"><span>VENDOR</span><span>GSTIN</span><span>STATUS</span></div>{vendorsLoading ? <div className="state-panel"><LoaderCircle className="spin" /><strong>Loading vendors</strong></div> : vendors.length ? vendors.map((vendor) => <div className="vendor-row" key={vendor.id}><span className="vendor-name"><span className="company-avatar"><Landmark size={15} /></span><strong>{vendor.legal_name}</strong></span><span>{vendor.gstin || 'GSTIN not recorded'}</span><span className="status-pill status-reviewed">{vendor.status || 'ACTIVE'}</span></div>) : <div className="state-panel empty-state"><div className="empty-art"><Landmark size={24} /></div><strong>No vendors in this workspace</strong><span>Vendor records appear here when they have been added for this company.</span></div>}</section>
       </section> : view !== 'review' ? <section className="page-content">
