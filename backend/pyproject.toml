@@ -1,0 +1,9 @@
+[project]
+name = "lekhatrace-backend"
+version = "0.1.0"
+description = "LEKHATRACE AI - Forensic Accounting & GST Audit Copilot Backend"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

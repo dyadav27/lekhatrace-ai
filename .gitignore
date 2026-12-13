@@ -1,0 +1,60 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local databases and uploaded source documents
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+uploads/
+data/uploads/
+
+# Frontend dependencies, build output, and coverage
+node_modules/
+coverage/
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.orig
+tmp/
+temp/
+.temp/
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Preserve the old nested Git metadata and the safety snapshot without tracking them
+/lekhatrace-ai/
+/.consolidation-backup-*/
