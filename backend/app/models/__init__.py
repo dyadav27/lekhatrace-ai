@@ -5,6 +5,8 @@ from app.models.account import Account, AccountType, NormalBalance
 from app.models.account_classification import InvoiceLineClassification
 from app.models.agent import AgentEvent, AgentRun
 from app.models.approval import ApprovalAction, ApprovalDecision
+from app.models.banking import (BankAccount, BankReconciliation, BankReconciliationCandidate,
+                                BankStatementImportBatch, BankTransaction)
 from app.models.audit import AuditLog
 from app.models.company import Company
 from app.models.document import Document, DocumentStatus
@@ -29,6 +31,11 @@ __all__ = [
     "AgentRun",
     "ApprovalAction",
     "ApprovalDecision",
+    "BankAccount",
+    "BankReconciliation",
+    "BankReconciliationCandidate",
+    "BankStatementImportBatch",
+    "BankTransaction",
     "AuditLog",
     "Base",
     "Company",

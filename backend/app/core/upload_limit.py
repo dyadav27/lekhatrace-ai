@@ -17,15 +17,15 @@ class DocumentUploadLimitMiddleware:
         self.multipart_overhead_bytes = multipart_overhead_bytes
 
     async def __call__(self, scope: dict[str, object], receive: Receive, send: Send) -> None:
-        if (
-            scope.get("type") != "http"
-            or scope.get("method") != "POST"
-            or scope.get("path") != "/api/v1/documents"
-        ):
+        path = str(scope.get("path", ""))
+        invoice_upload = path == "/api/v1/documents"
+        statement_upload = path.startswith("/api/v1/banking/accounts/") and path.endswith("/statement-previews")
+        if scope.get("type") != "http" or scope.get("method") != "POST" or not (invoice_upload or statement_upload):
             await self.app(scope, receive, send)
             return
 
-        max_request_bytes = settings.max_upload_file_size_bytes + self.multipart_overhead_bytes
+        max_file_bytes = settings.max_upload_file_size_bytes if invoice_upload else settings.max_bank_statement_size_bytes
+        max_request_bytes = max_file_bytes + self.multipart_overhead_bytes
         headers = dict(scope.get("headers", []))
         content_length = headers.get(b"content-length")
         if content_length is not None:

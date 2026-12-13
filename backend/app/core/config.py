@@ -48,6 +48,9 @@ class Settings(BaseSettings):
         le=100 * 1024 * 1024,
         validation_alias="MAX_UPLOAD_FILE_SIZE_BYTES",
     )
+    max_bank_statement_size_bytes: int = Field(default=10 * 1024 * 1024, ge=1, le=100 * 1024 * 1024, validation_alias="MAX_BANK_STATEMENT_SIZE_BYTES")
+    max_bank_statement_rows: int = Field(default=10_000, ge=1, le=100_000, validation_alias="MAX_BANK_STATEMENT_ROWS")
+    max_bank_statement_field_bytes: int = Field(default=8_192, ge=128, le=65_536, validation_alias="MAX_BANK_STATEMENT_FIELD_BYTES")
     max_pdf_pages: int = Field(default=500, ge=1, le=5000, validation_alias="MAX_PDF_PAGES")
     pdf_parse_timeout_seconds: float = Field(default=10.0, gt=0, le=120, validation_alias="PDF_PARSE_TIMEOUT_SECONDS")
     parser_cpu_limit_seconds: int = Field(default=5, ge=1, le=120, validation_alias="PARSER_CPU_LIMIT_SECONDS")

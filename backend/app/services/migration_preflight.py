@@ -30,7 +30,7 @@ MIGRATION_ADDED_COLUMNS = {
     "vouchers": {"vendor_id", "vendor_match_confidence", "gst_treatment"},
     "voucher_lines": {"source_invoice_line_id", "source_evidence_json", "classification_reason"},
 }
-MIGRATION_ADDED_TABLES = {"upload_operations", "invoice_processing_jobs", "invoice_review_history", "invoice_line_classifications"}
+MIGRATION_ADDED_TABLES = {"upload_operations", "invoice_processing_jobs", "invoice_review_history", "invoice_line_classifications", "bank_accounts", "bank_statement_import_batches", "bank_transactions", "bank_reconciliation_candidates", "bank_reconciliations"}
 MANAGED_SQLITE_TRIGGERS = {
     "trg_journal_entry_insert_draft",
     "trg_journal_entry_immutable_update",
