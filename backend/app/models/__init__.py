@@ -2,15 +2,18 @@
 
 from app.core.database import Base
 from app.models.account import Account, AccountType, NormalBalance
+from app.models.account_classification import InvoiceLineClassification
 from app.models.agent import AgentEvent, AgentRun
 from app.models.approval import ApprovalAction, ApprovalDecision
 from app.models.audit import AuditLog
 from app.models.company import Company
 from app.models.document import Document, DocumentStatus
+from app.models.upload_operation import UploadOperation, UploadOperationStatus
 from app.models.gst_reconciliation import GstMatchStatus, GstReconciliation
 from app.models.gstr2b import Gstr2bRecord
 from app.models.invoice import Invoice, InvoiceExtraction, InvoiceLineItem, InvoiceStatus
 from app.models.invoice_evidence import InvoiceFieldEvidence, VerificationStatus
+from app.models.invoice_processing import InvoiceProcessingJob, InvoiceReviewHistory, ProcessingStatus
 from app.models.journal import JournalEntry, JournalLine, JournalStatus
 from app.models.membership import CompanyMembership, UserRole
 from app.models.user import User
@@ -21,6 +24,7 @@ from app.models.voucher import Voucher, VoucherLine, VoucherStatus
 __all__ = [
     "Account",
     "AccountType",
+    "InvoiceLineClassification",
     "AgentEvent",
     "AgentRun",
     "ApprovalAction",
@@ -31,6 +35,8 @@ __all__ = [
     "CompanyMembership",
     "Document",
     "DocumentStatus",
+    "UploadOperation",
+    "UploadOperationStatus",
     "GstMatchStatus",
     "GstReconciliation",
     "Gstr2bRecord",
@@ -38,7 +44,10 @@ __all__ = [
     "InvoiceExtraction",
     "InvoiceFieldEvidence",
     "InvoiceLineItem",
+    "InvoiceProcessingJob",
+    "InvoiceReviewHistory",
     "InvoiceStatus",
+    "ProcessingStatus",
     "JournalEntry",
     "JournalLine",
     "JournalStatus",

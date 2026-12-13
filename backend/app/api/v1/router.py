@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import accounts, auth, companies, vendors
+from app.api.v1 import accounting, accounts, auth, companies, documents, invoice_intelligence, vendors
 from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.common import HealthResponse
@@ -28,3 +28,6 @@ api_router.include_router(auth.router, prefix="/auth", tags=["Auth"])
 api_router.include_router(companies.router, prefix="/companies", tags=["Companies"])
 api_router.include_router(accounts.router, prefix="/accounts", tags=["Accounts"])
 api_router.include_router(vendors.router, prefix="/vendors", tags=["Vendors"])
+api_router.include_router(accounting.router, prefix="/accounting", tags=["Accounting intelligence"])
+api_router.include_router(documents.router, prefix="/documents", tags=["Documents"])
+api_router.include_router(invoice_intelligence.router, tags=["Invoice intelligence"])

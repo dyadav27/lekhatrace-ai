@@ -110,7 +110,8 @@ class Invoice(TenantMixin, TimestampMixin, Base):
         ),
         CheckConstraint(
             "taxable_amount >= 0 AND cgst_amount >= 0 AND sgst_amount >= 0 "
-            "AND igst_amount >= 0 AND cess_amount >= 0 AND total_amount >= 0",
+            "AND igst_amount >= 0 AND cess_amount >= 0 AND total_amount >= 0 "
+            "AND other_charges >= 0 AND discount_amount >= 0",
             name="ck_invoices_nonnegative_amounts",
         ),
         CheckConstraint(
@@ -142,15 +143,29 @@ class Invoice(TenantMixin, TimestampMixin, Base):
     invoice_date: Mapped[date] = mapped_column(Date, nullable=False)
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     place_of_supply_state_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    place_of_supply_extracted: Mapped[str | None] = mapped_column(String(100), nullable=True)
     vendor_gstin_extracted: Mapped[str | None] = mapped_column(String(15), nullable=True)
     vendor_name_extracted: Mapped[str] = mapped_column(String(255), nullable=False)
     buyer_gstin_extracted: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    buyer_name_extracted: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    supplier_address_extracted: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    supplier_state_extracted: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    supplier_contact_extracted: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    buyer_address_extracted: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    buyer_state_extracted: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    document_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    purchase_order_number: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    reverse_charge: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    payment_terms: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     taxable_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     cgst_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     sgst_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     igst_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     cess_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
+    other_charges: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
+    discount_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
+    amount_payable: Mapped[Decimal | None] = mapped_column(MoneyType, nullable=True)
     round_off: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     total_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
 
@@ -191,6 +206,7 @@ class InvoiceLineItem(TenantMixin, Base):
             name="ck_invoice_lines_nonnegative_amounts",
         ),
         CheckConstraint("gst_rate >= 0 AND gst_rate <= 100", name="ck_invoice_lines_gst_rate_range"),
+        CheckConstraint("discount_amount >= 0", name="ck_invoice_lines_discount_nonnegative"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
@@ -205,6 +221,8 @@ class InvoiceLineItem(TenantMixin, Base):
     hsn_sac_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
     quantity: Mapped[Decimal] = mapped_column(QtyType, nullable=False, default=Decimal("1.0000"))
     unit_price: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
+    unit: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    discount_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     taxable_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))
     gst_rate: Mapped[Decimal] = mapped_column(RateType, nullable=False, default=Decimal("0.0000"))
     cgst_amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False, default=Decimal("0.00"))

@@ -69,6 +69,16 @@ class ConflictError(DomainError):
         super().__init__(message, status_code=409, code="CONFLICT", details=details)
 
 
+class UploadCapacityError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("Upload capacity is currently full. Please retry shortly.", status_code=429, code="UPLOAD_CAPACITY")
+
+
+class StorageQuotaError(DomainError):
+    def __init__(self, quota_bytes: int) -> None:
+        super().__init__("Company storage quota would be exceeded.", status_code=413, code="STORAGE_QUOTA", details={"quota_bytes": quota_bytes})
+
+
 class ImmutabilityError(DomainError):
     """Raised when attempting to modify or delete append-only accounting/audit records."""
 

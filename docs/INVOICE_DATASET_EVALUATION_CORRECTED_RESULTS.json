@@ -1,0 +1,191 @@
+{
+  "evaluation_label": "corrected mapping baseline; not a Milestone 8 improvement",
+  "dataset_root": "D:\\wildcatter\\Batch 1",
+  "split": "heldout",
+  "split_policy": "numeric filename suffix modulo 5: remainder 0 is dev; remainder 1-4 is heldout",
+  "discovered_pdf_count": 100,
+  "annotation_row_count": 100,
+  "valid_paired_annotation_count": 100,
+  "invalid_annotation_count": 0,
+  "missing_annotation_count": 0,
+  "evaluation_document_count": 80,
+  "ocr_text_engine_counts": {
+    "pymupdf-text": 80
+  },
+  "ocr_or_pdf_text_failures": 0,
+  "structured_extraction_failures": 0,
+  "annotation_consistency_checks": {
+    "line_net_sum_matches_summary_net": 100,
+    "line_gross_sum_matches_summary_gross": 100,
+    "gross_equals_net_plus_total_vat": 100,
+    "gross_equals_net_plus_vat_amount": 100,
+    "valid_annotation_json": 100
+  },
+  "mapping_notes": {
+    "taxable_amount": "summary.total_net_worth; Decimal-normalized prefixed amount.",
+    "gross_total": "summary.total_gross_worth; Decimal-normalized prefixed amount.",
+    "currency": "Derived only from an explicit ISO code prefix in summary.total_gross_worth. Extracted Rs/Rs. is normalized to INR; amount strings are never compared to currency codes.",
+    "line_amounts": "items.net_price => unit_price; items.net_worth => taxable line amount; items.gross_worth => gross line amount.",
+    "tax": "summary.total_vat is retained as VAT ground truth, but not scored against GST-specific fields."
+  },
+  "not_evaluated_fields": {
+    "buyer_tax_identifier": "client.tax_id has no declared GSTIN semantics and is not evaluated as an Indian GSTIN.",
+    "vat_tax_amount": "VAT annotation exists, but the deterministic application schema has no generic header VAT amount; it is not mapped to CGST/SGST/IGST.",
+    "individual_tax_components": "The annotations do not distinguish CGST, SGST, IGST, or cess.",
+    "line_vat_rate_and_category": "items.vat_pct is a VAT rate, not an Indian GST rate/category. The deterministic parser does not emit a matching generic line VAT value.",
+    "line_vat_amount": "No independent VAT amount is annotated per line; deriving one from gross minus net would manufacture a target.",
+    "discounts_and_charges": "The annotation schema has no distinct invoice discount or additional-charge properties.",
+    "other_header_amounts": "No annotation properties identify round-off, freight, or additional charges separately."
+  },
+  "metrics": {
+    "documents_evaluated": 80,
+    "failed_document_count": 0,
+    "field_metrics": {
+      "buyer_name": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "prediction_missing": 80,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "currency": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "prediction_missing": 0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "gross_total": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "prediction_missing": 80,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "invoice_date": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "prediction_missing": 80,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "invoice_number": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "prediction_missing": 0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "supplier_name": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "prediction_missing": 0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "supplier_tax_identifier": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "prediction_missing": 0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "taxable_amount": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "prediction_missing": 80,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      }
+    },
+    "complete_field_exact_documents": 0,
+    "complete_field_normalized_documents": 0,
+    "complete_field_exact_accuracy": 0.0,
+    "complete_field_normalized_accuracy": 0.0,
+    "line_item_metrics": {
+      "ground_truth_invoice_count": 80,
+      "line_count_exact_invoices": 10,
+      "line_count_exact_accuracy": 0.125,
+      "field_comparisons": 2136,
+      "normalized_field_accuracy": 0.0,
+      "exact_field_accuracy": 0.0,
+      "field_metrics": {
+        "description": {
+          "ground_truth_count": 356,
+          "prediction_missing": 251,
+          "exact_matches": 0,
+          "exact_accuracy": 0.0,
+          "normalized_matches": 0,
+          "normalized_accuracy": 0.0
+        },
+        "gross_line_amount": {
+          "ground_truth_count": 356,
+          "prediction_missing": 251,
+          "exact_matches": 0,
+          "exact_accuracy": 0.0,
+          "normalized_matches": 0,
+          "normalized_accuracy": 0.0
+        },
+        "quantity": {
+          "ground_truth_count": 356,
+          "prediction_missing": 356,
+          "exact_matches": 0,
+          "exact_accuracy": 0.0,
+          "normalized_matches": 0,
+          "normalized_accuracy": 0.0
+        },
+        "taxable_line_amount": {
+          "ground_truth_count": 356,
+          "prediction_missing": 356,
+          "exact_matches": 0,
+          "exact_accuracy": 0.0,
+          "normalized_matches": 0,
+          "normalized_accuracy": 0.0
+        },
+        "unit": {
+          "ground_truth_count": 356,
+          "prediction_missing": 356,
+          "exact_matches": 0,
+          "exact_accuracy": 0.0,
+          "normalized_matches": 0,
+          "normalized_accuracy": 0.0
+        },
+        "unit_price": {
+          "ground_truth_count": 356,
+          "prediction_missing": 356,
+          "exact_matches": 0,
+          "exact_accuracy": 0.0,
+          "normalized_matches": 0,
+          "normalized_accuracy": 0.0
+        }
+      }
+    },
+    "processing_seconds_mean": 0.006962353749713657,
+    "processing_seconds_median": 0.006853049999335781
+  },
+  "note": "Corrected annotation mapping. Deterministic extraction only; no Gemini/provider calls. Outcomes contain aggregate fields only; no invoice content is written."
+}

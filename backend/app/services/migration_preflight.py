@@ -14,9 +14,23 @@ import app.models  # noqa: F401 - register all expected migration tables
 from app.core.database import Base, MoneyInPaise
 from app.core.decimal_utils import D, paise
 
-# invoice_identity_key is the only column introduced by 0002; all other current model
-# columns are part of the expected 0001 baseline and must already be present.
-MIGRATION_ADDED_COLUMNS = {"invoices": {"invoice_identity_key"}}
+# Columns and tables introduced by later revisions must not be mistaken for missing
+# legacy schema during the 0002/0003 preflight. 0007 accounting draft columns follow
+# the same compatibility rule because the preflight compares against current metadata.
+MIGRATION_ADDED_COLUMNS = {
+    "invoices": {
+        "invoice_identity_key", "buyer_name_extracted", "supplier_address_extracted",
+        "supplier_state_extracted", "supplier_contact_extracted", "buyer_address_extracted",
+        "buyer_state_extracted", "document_type", "purchase_order_number", "reverse_charge",
+        "payment_terms", "place_of_supply_extracted", "other_charges", "discount_amount",
+        "amount_payable",
+    },
+    "documents": {"upload_operation_id"},
+    "invoice_line_items": {"unit", "discount_amount"},
+    "vouchers": {"vendor_id", "vendor_match_confidence", "gst_treatment"},
+    "voucher_lines": {"source_invoice_line_id", "source_evidence_json", "classification_reason"},
+}
+MIGRATION_ADDED_TABLES = {"upload_operations", "invoice_processing_jobs", "invoice_review_history", "invoice_line_classifications"}
 MANAGED_SQLITE_TRIGGERS = {
     "trg_journal_entry_insert_draft",
     "trg_journal_entry_immutable_update",
@@ -114,7 +128,7 @@ def run_integrity_preflight(connection: Connection) -> PreflightReport:
 
     inspector = inspect(connection)
     existing_tables = set(inspector.get_table_names())
-    expected_tables = set(Base.metadata.tables)
+    expected_tables = set(Base.metadata.tables) - MIGRATION_ADDED_TABLES
     for name in sorted(expected_tables - existing_tables):
         report.issues.append(
             PreflightIssue("missing_table", name, 1, "Reconcile the schema explicitly before upgrading.")
@@ -169,6 +183,8 @@ def run_integrity_preflight(connection: Connection) -> PreflightReport:
                 )
 
     for table_name, table in Base.metadata.tables.items():
+        if table_name in MIGRATION_ADDED_TABLES:
+            continue
         if table_name not in usable:
             continue
         actual = usable[table_name]

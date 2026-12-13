@@ -15,22 +15,33 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.database import SessionLocal, engine, get_db
 from app.core.exceptions import register_exception_handlers
+from app.core.upload_limit import DocumentUploadLimitMiddleware
 from app.schemas.common import HealthResponse
 from app.services.seed_service import seed_demo_data
+from app.services.storage_configuration import private_storage_root
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Initialize upload directory and run optional idempotent demo seed when schema exists."""
-    Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
-    if settings.enable_demo_seed and settings.app_env.strip().lower() != "production":
-        inspector = inspect(engine)
-        if inspector.has_table("companies"):
-            db = SessionLocal()
-            try:
+    upload_root = private_storage_root(settings.upload_dir, public_roots=(FRONTEND_DIST,))
+    upload_root.mkdir(parents=True, exist_ok=True)
+    inspector = inspect(engine)
+    if inspector.has_table("companies") and (
+        inspector.has_table("invoice_processing_jobs")
+        or (settings.enable_demo_seed and settings.app_env.strip().lower() != "production")
+    ):
+        db = SessionLocal()
+        try:
+            if settings.enable_demo_seed and settings.app_env.strip().lower() != "production":
                 seed_demo_data(db)
-            finally:
-                db.close()
+            if inspector.has_table("invoice_processing_jobs"):
+                from app.services.invoice_job_service import recover_interrupted_jobs
+                recover_interrupted_jobs(db)
+        finally:
+            db.close()
     yield
 
 
@@ -43,6 +54,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    application.add_middleware(DocumentUploadLimitMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
@@ -66,9 +78,8 @@ def create_app() -> FastAPI:
 
     application.include_router(api_router, prefix="/api/v1")
 
-    frontend_dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
-    if frontend_dist.is_dir():
-        application.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
+    if FRONTEND_DIST.is_dir():
+        application.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
 
     return application
 

@@ -1,0 +1,72 @@
+"""Early bounded-body guard for multipart document uploads."""
+
+from collections.abc import Awaitable, Callable
+
+from app.core.config import settings
+
+ASGIMessage = dict[str, object]
+Receive = Callable[[], Awaitable[ASGIMessage]]
+Send = Callable[[ASGIMessage], Awaitable[None]]
+
+
+class DocumentUploadLimitMiddleware:
+    """Bound request bytes before Starlette parses/spools multipart file content."""
+
+    def __init__(self, app, *, multipart_overhead_bytes: int = 256 * 1024) -> None:
+        self.app = app
+        self.multipart_overhead_bytes = multipart_overhead_bytes
+
+    async def __call__(self, scope: dict[str, object], receive: Receive, send: Send) -> None:
+        if (
+            scope.get("type") != "http"
+            or scope.get("method") != "POST"
+            or scope.get("path") != "/api/v1/documents"
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        max_request_bytes = settings.max_upload_file_size_bytes + self.multipart_overhead_bytes
+        headers = dict(scope.get("headers", []))
+        content_length = headers.get(b"content-length")
+        if content_length is not None:
+            try:
+                if int(content_length) > max_request_bytes:
+                    await self._too_large(send)
+                    return
+            except ValueError:
+                # Malformed/missing lengths are still bounded by receive counting below.
+                pass
+
+        received = 0
+
+        async def bounded_receive() -> ASGIMessage:
+            nonlocal received
+            message = await receive()
+            if message.get("type") == "http.request":
+                body = message.get("body", b"")
+                received += len(body)  # type: ignore[arg-type]
+                if received > max_request_bytes:
+                    raise _RequestTooLarge
+            return message
+
+        try:
+            await self.app(scope, bounded_receive, send)
+        except _RequestTooLarge:
+            await self._too_large(send)
+
+    @staticmethod
+    async def _too_large(send: Send) -> None:
+        body = (
+            b'{"error_code":"FILE_TOO_LARGE","message":"Upload request exceeds the configured file size limit.",'
+            b'"details":null}'
+        )
+        await send({
+            "type": "http.response.start",
+            "status": 413,
+            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body})
+
+
+class _RequestTooLarge(Exception):
+    """Internal control flow for an over-limit streamed request body."""

@@ -1,0 +1,118 @@
+{
+  "dataset_root": "D:\\wildcatter\\Batch 1",
+  "split": "heldout",
+  "split_policy": "numeric filename suffix modulo 5: remainder 0 is dev; remainder 1-4 is heldout",
+  "discovered_pdf_count": 100,
+  "annotation_row_count": 100,
+  "valid_paired_annotation_count": 100,
+  "invalid_annotation_count": 0,
+  "missing_annotation_count": 0,
+  "evaluation_document_count": 80,
+  "ocr_text_engine_counts": {
+    "pymupdf-text": 80
+  },
+  "ocr_or_pdf_text_failures": 0,
+  "structured_extraction_failures": 0,
+  "metrics": {
+    "documents_evaluated": 80,
+    "failed_document_count": 0,
+    "field_metrics": {
+      "buyer_name": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "currency": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "invoice_date": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "invoice_number": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "invoice_total": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "supplier_name": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "supplier_tax_identifier": {
+        "ground_truth_count": 80,
+        "exact_matches": 80,
+        "exact_accuracy": 1.0,
+        "normalized_matches": 80,
+        "normalized_accuracy": 1.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "tax_amount": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      },
+      "taxable_amount": {
+        "ground_truth_count": 80,
+        "exact_matches": 0,
+        "exact_accuracy": 0.0,
+        "normalized_matches": 0,
+        "normalized_accuracy": 0.0,
+        "mean_absolute_error": null,
+        "within_0_01_count": null
+      }
+    },
+    "complete_field_exact_documents": 0,
+    "complete_field_normalized_documents": 0,
+    "complete_field_exact_accuracy": 0.0,
+    "complete_field_normalized_accuracy": 0.0,
+    "line_item_metrics": {
+      "ground_truth_invoice_count": 80,
+      "line_count_exact_invoices": 10,
+      "line_count_exact_accuracy": 0.125,
+      "field_comparisons": 1068,
+      "normalized_field_accuracy": 0.0,
+      "exact_field_accuracy": 0.0
+    },
+    "processing_seconds_mean": 0.007218465000187279,
+    "processing_seconds_median": 0.007211650001408998
+  },
+  "note": "No Gemini/provider calls. Outcomes contain aggregate fields only; no invoice content is written."
+}

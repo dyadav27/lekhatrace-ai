@@ -36,7 +36,27 @@ class Settings(BaseSettings):
     ai_mode: Literal["demo", "auto", "gemini"] = Field(default="demo", validation_alias="AI_MODE")
     gemini_api_key: str = Field(default="", validation_alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")
+    gemini_input_mode: Literal["text", "vision"] = Field(default="text", validation_alias="GEMINI_INPUT_MODE")
+    gemini_max_vision_pages: int = Field(default=5, ge=1, le=10, validation_alias="GEMINI_MAX_VISION_PAGES")
+    ocr_engine: Literal["tesseract", "disabled"] = Field(default="tesseract", validation_alias="OCR_ENGINE")
+    tesseract_cmd: str = Field(default="tesseract", validation_alias="TESSERACT_CMD")
+    invoice_processing_timeout_seconds: int = Field(default=90, ge=1, le=600, validation_alias="INVOICE_PROCESSING_TIMEOUT_SECONDS")
     upload_dir: str = Field(default="./uploads", validation_alias="UPLOAD_DIR")
+    max_upload_file_size_bytes: int = Field(
+        default=10 * 1024 * 1024,
+        ge=1,
+        le=100 * 1024 * 1024,
+        validation_alias="MAX_UPLOAD_FILE_SIZE_BYTES",
+    )
+    max_pdf_pages: int = Field(default=500, ge=1, le=5000, validation_alias="MAX_PDF_PAGES")
+    pdf_parse_timeout_seconds: float = Field(default=10.0, gt=0, le=120, validation_alias="PDF_PARSE_TIMEOUT_SECONDS")
+    parser_cpu_limit_seconds: int = Field(default=5, ge=1, le=120, validation_alias="PARSER_CPU_LIMIT_SECONDS")
+    parser_memory_limit_bytes: int = Field(default=512 * 1024 * 1024, ge=64 * 1024 * 1024, le=4 * 1024 * 1024 * 1024, validation_alias="PARSER_MEMORY_LIMIT_BYTES")
+    max_concurrent_parsers: int = Field(default=2, ge=1, le=32, validation_alias="MAX_CONCURRENT_PARSERS")
+    max_concurrent_uploads: int = Field(default=4, ge=1, le=64, validation_alias="MAX_CONCURRENT_UPLOADS")
+    company_storage_quota_bytes: int = Field(default=1024 * 1024 * 1024, ge=1, validation_alias="COMPANY_STORAGE_QUOTA_BYTES")
+    max_image_width: int = Field(default=12000, ge=1, le=50000, validation_alias="MAX_IMAGE_WIDTH")
+    max_image_height: int = Field(default=12000, ge=1, le=50000, validation_alias="MAX_IMAGE_HEIGHT")
     enable_demo_seed: bool = Field(
         default=True,
         validation_alias=AliasChoices("ENABLE_DEMO_SEED", "SEED_DEMO_DATA"),

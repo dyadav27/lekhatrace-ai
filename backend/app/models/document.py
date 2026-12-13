@@ -32,9 +32,18 @@ class Document(TenantMixin, TimestampMixin, Base):
             name="ck_documents_ingestion_status",
         ),
         ForeignKeyConstraint(["company_id", "uploaded_by_user_id"], ["company_memberships.company_id", "company_memberships.user_id"], name="fk_documents_uploader_membership", ondelete="NO ACTION"),
+        ForeignKeyConstraint(
+            ["company_id", "upload_operation_id"],
+            ["upload_operations.company_id", "upload_operations.id"],
+            name="fk_documents_upload_operation_tenant",
+            ondelete="RESTRICT",
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    upload_operation_id: Mapped[str | None] = mapped_column(
+        String(36), nullable=True, unique=True
+    )
     uploaded_by_user_id: Mapped[str | None] = mapped_column(
         String(36),
         ForeignKey("users.id", ondelete="SET NULL"),
