@@ -27,10 +27,13 @@ MIGRATION_ADDED_COLUMNS = {
     },
     "documents": {"upload_operation_id"},
     "invoice_line_items": {"unit", "discount_amount"},
+    "gstr2b_records": {"import_batch_id", "cess_amount", "source_values"},
+    "gst_reconciliations": {"return_period", "reconciliation_key", "match_method", "comparison_json",
+        "decision_status", "decision_reason", "itc_decision_source", "eligible_itc_amount", "itc_decision_reason"},
     "vouchers": {"vendor_id", "vendor_match_confidence", "gst_treatment"},
     "voucher_lines": {"source_invoice_line_id", "source_evidence_json", "classification_reason"},
 }
-MIGRATION_ADDED_TABLES = {"upload_operations", "invoice_processing_jobs", "invoice_review_history", "invoice_line_classifications", "bank_accounts", "bank_statement_import_batches", "bank_transactions", "bank_reconciliation_candidates", "bank_reconciliations", "financial_intelligence_scans", "exception_findings", "exception_finding_evidence", "exception_finding_history"}
+MIGRATION_ADDED_TABLES = {"upload_operations", "invoice_processing_jobs", "invoice_review_history", "invoice_line_classifications", "bank_accounts", "bank_statement_import_batches", "bank_transactions", "bank_reconciliation_candidates", "bank_reconciliations", "financial_intelligence_scans", "exception_findings", "exception_finding_evidence", "exception_finding_history", "gstr2b_import_batches", "accounting_workflows", "accounting_workflow_steps", "copilot_conversations", "copilot_messages", "copilot_tool_executions", "gst_registrations", "gst_return_preparations", "gst_return_review_decisions", "agent_tasks", "agent_task_attempts", "workflow_artifacts", "operational_events", "operational_work_items", "operational_work_item_history", "operational_notifications", "operational_worker_runs", "inventory_categories", "inventory_units", "inventory_warehouses", "inventory_items", "invoice_line_inventory_mappings", "inventory_adjustment_requests", "stock_movements", "inventory_accounting_proposals"}
 MANAGED_SQLITE_TRIGGERS = {
     "trg_journal_entry_insert_draft",
     "trg_journal_entry_immutable_update",
@@ -91,14 +94,14 @@ def _check_constraint(
     # in integer paise in Python until 0003 converts the columns to integer storage.
     if constraint.name == "ck_gstr2b_tax_total":
         bad = 0
-        selected = text(
-            "SELECT cgst_amount, sgst_amount, igst_amount, total_tax "
-            f"FROM {_q(connection, table.name)}"
-        )
+        has_cess = "cess_amount" in columns
+        selected = text("SELECT cgst_amount, sgst_amount, igst_amount, "
+            + ("cess_amount, " if has_cess else "") + "total_tax "
+            + f"FROM {_q(connection, table.name)}")
         for row in connection.execute(selected):
             try:
                 components = [paise(D(str(value))) for value in row]
-                bad += components[0] + components[1] + components[2] != components[3]
+                bad += sum(components[:-1]) != components[-1]
             except (TypeError, ValueError):
                 bad += 1
         return bad

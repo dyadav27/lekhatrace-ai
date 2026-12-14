@@ -71,11 +71,26 @@ def confirm_import(batch_id: str, ctx: TenantContext = Depends(require_roles(*_I
     return banking.confirm_import(db, company_id=ctx.company_id, user_id=ctx.user.id, batch_id=batch_id)
 
 
+@router.get("/intelligence/summary")
+def intelligence_summary(bank_account_id: str | None = None, batch_id: str | None = None,
+                         transaction_status: str | None = Query(default=None, alias="status",
+                           pattern="^(UNMATCHED|RECONCILED|IGNORED|NEEDS_INVESTIGATION|DUPLICATE_CANDIDATE)$"),
+                         direction: str | None = Query(default=None, pattern="^(DEBIT|CREDIT)$"),
+                         start_date: date | None = None, end_date: date | None = None,
+                         ctx: TenantContext = Depends(get_tenant_context), db: Session = Depends(get_db)):
+    if start_date and end_date and end_date < start_date:
+        raise ValidationError("End date must be on or after start date.")
+    return banking.bank_intelligence_summary(db, ctx.company_id, bank_account_id=bank_account_id,
+        batch_id=batch_id, start_date=start_date, end_date=end_date, direction=direction,
+        transaction_status=transaction_status)
+
+
 @router.get("/transactions")
 def list_transactions(
     bank_account_id: str | None = None, batch_id: str | None = None,
     transaction_status: str | None = Query(default=None, alias="status",
         pattern="^(UNMATCHED|RECONCILED|IGNORED|NEEDS_INVESTIGATION|DUPLICATE_CANDIDATE)$"),
+    direction: str | None = Query(default=None, pattern="^(DEBIT|CREDIT)$"),
     start_date: date | None = None, end_date: date | None = None,
     offset: int = Query(default=0, ge=0), limit: int = Query(default=100, ge=1, le=200),
     ctx: TenantContext = Depends(get_tenant_context), db: Session = Depends(get_db),
@@ -83,13 +98,33 @@ def list_transactions(
     if start_date and end_date and end_date < start_date:
         raise ValidationError("End date must be on or after start date.")
     return banking.list_transactions(db, ctx.company_id, bank_account_id=bank_account_id, batch_id=batch_id,
-                                     transaction_status=transaction_status, start_date=start_date,
+                                     transaction_status=transaction_status, direction=direction, start_date=start_date,
                                      end_date=end_date, offset=offset, limit=limit)
 
 
 @router.get("/transactions/{transaction_id}")
 def get_transaction(transaction_id: str, ctx: TenantContext = Depends(get_tenant_context), db: Session = Depends(get_db)):
     return banking.transaction_detail(db, ctx.company_id, transaction_id)
+
+
+@router.get("/transactions/{transaction_id}/candidates")
+def get_transaction_candidates(transaction_id: str, ctx: TenantContext = Depends(get_tenant_context),
+                               db: Session = Depends(get_db)):
+    detail = banking.transaction_detail(db, ctx.company_id, transaction_id)
+    return {"transaction_id": detail["id"], "matching_outcome": detail["matching_outcome"],
+            "candidates": detail["candidates"]}
+
+
+@router.get("/transactions/{transaction_id}/explanation")
+def explain_transaction_match(transaction_id: str, ctx: TenantContext = Depends(get_tenant_context),
+                              db: Session = Depends(get_db)):
+    detail = banking.transaction_detail(db, ctx.company_id, transaction_id)
+    return {"transaction_id": detail["id"], "status": detail["status"],
+            "matching_outcome": detail["matching_outcome"],
+            "explanation": detail["reconciliation"]["explanation"] if detail["reconciliation"] else None,
+            "candidate_explanations": [{"candidate_id": row["id"], "score": row["score"],
+                "score_breakdown": row["score_breakdown"], "match_signals": row["match_signals"],
+                "explanation": row["explanation"]} for row in detail["candidates"]]}
 
 
 @router.post("/transactions/{transaction_id}/reconcile")

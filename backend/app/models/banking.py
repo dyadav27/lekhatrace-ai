@@ -119,6 +119,7 @@ class BankReconciliationCandidate(TenantMixin, Base):
     category: Mapped[str] = mapped_column(String(24), nullable=False)
     score: Mapped[int] = mapped_column(Integer, nullable=False)
     match_signals_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    score_breakdown_json: Mapped[dict[str, int]] = mapped_column(JSON, nullable=False, default=dict)
     amount_difference_paise: Mapped[int] = mapped_column(Integer, nullable=False)
     date_difference_days: Mapped[int] = mapped_column(Integer, nullable=False)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)

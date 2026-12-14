@@ -64,8 +64,11 @@ def decide_invoice_line_classification(
     db: Session = Depends(get_db),
 ):
     """Persist an auditable human decision on one tenant-owned invoice line."""
-    return decide_classification(db, company_id=ctx.company_id, invoice_id=invoice_id, line_id=line_id,
-                                 user_id=ctx.user.id, decision=payload.decision, account_id=payload.account_id)
+    result = decide_classification(db, company_id=ctx.company_id, invoice_id=invoice_id, line_id=line_id,
+                                   user_id=ctx.user.id, decision=payload.decision, account_id=payload.account_id)
+    from app.services.accounting_workflows import record_human_action
+    record_human_action(db, company_id=ctx.company_id, invoice_id=invoice_id, actor_id=ctx.user.id, action="CLASSIFICATION_DECISION")
+    return result
 
 
 @router.post("/invoices/{invoice_id}/draft", status_code=status.HTTP_201_CREATED)
@@ -81,6 +84,12 @@ def generate_draft_voucher(
         vendor_id=payload.vendor_id, account_mappings=payload.account_mappings,
         gst_treatment=payload.gst_treatment,
     )
+    from app.services.accounting_workflows import advance_workflow
+    from app.models.accounting_workflow import AccountingWorkflow
+    workflow = db.execute(select(AccountingWorkflow).where(AccountingWorkflow.company_id == ctx.company_id,
+                                                             AccountingWorkflow.invoice_id == invoice_id)).scalar_one_or_none()
+    if workflow is not None:
+        advance_workflow(db, company_id=ctx.company_id, workflow_id=workflow.id, actor_id=ctx.user.id)
     return voucher_out(db, voucher)
 
 
@@ -124,4 +133,8 @@ def decide_draft_voucher(
         db, company_id=ctx.company_id, voucher_id=voucher_id,
         user_id=ctx.user.id, decision=payload.decision, comments=payload.comments,
     )
+    if voucher.invoice_id:
+        from app.services.accounting_workflows import record_human_action
+        record_human_action(db, company_id=ctx.company_id, invoice_id=voucher.invoice_id,
+                            actor_id=ctx.user.id, action=f"VOUCHER_{payload.decision.upper()}")
     return voucher_out(db, voucher)

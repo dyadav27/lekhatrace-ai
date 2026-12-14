@@ -234,6 +234,8 @@ def process_document(document_id: str, background_tasks: BackgroundTasks, ctx: T
         if active:
             return _job_out(active)
         raise ConflictError("A processing job already exists for this document.") from exc
+    from app.services.accounting_workflows import advance_for_document
+    advance_for_document(db, company_id=ctx.company_id, document_id=document.id)
     background_tasks.add_task(run_processing_job, job.id, ctx.company_id)
     db.refresh(job)
     return _job_out(job)
@@ -254,6 +256,8 @@ def retry_document(document_id: str, background_tasks: BackgroundTasks, ctx: Ten
     except IntegrityError as exc:
         db.rollback()
         raise ConflictError("A processing retry is already pending.") from exc
+    from app.services.accounting_workflows import advance_for_document
+    advance_for_document(db, company_id=ctx.company_id, document_id=document.id)
     background_tasks.add_task(run_processing_job, job.id, ctx.company_id)
     db.refresh(job)
     return _job_out(job)
@@ -406,6 +410,12 @@ def save_review(document_id: str, request: ReviewUpdate, ctx: TenantContext = De
         record_audit_event(db, company_id=ctx.company_id, actor_user_id=ctx.user.id, actor_type="USER", action="INVOICE_REVIEW_COMPLETED", entity_type="Invoice", entity_id=invoice.id, summary="Marked extracted invoice information as reviewed.", details_json={"processing_job_id": job.id, "document_id": document_id})
     db.commit()
     db.refresh(job)
+    if request.mark_reviewed:
+        from app.services.accounting_workflows import advance_for_document
+        advance_for_document(db, company_id=ctx.company_id, document_id=document_id)
+    else:
+        from app.services.accounting_workflows import advance_for_document
+        advance_for_document(db, company_id=ctx.company_id, document_id=document_id)
     return _result_out(db, job)
 
 

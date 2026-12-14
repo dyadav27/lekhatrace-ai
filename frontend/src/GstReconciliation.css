@@ -1,0 +1,25 @@
+.gst-reconciliation .gst-period{display:grid;gap:6px;font-size:13px;font-weight:600}.gst-period input,.gst-reconciliation select,.gst-reconciliation input{font:inherit;border:1px solid #d8dce4;border-radius:8px;padding:9px;background:white;color:inherit}.gst-import-panel{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:20px;margin:18px 0}.gst-import-panel>div{flex:1;min-width:260px}.gst-import-panel h2{margin:6px 0}.gst-import-panel p,.gst-section-heading p{color:#657080;font-size:13px;line-height:1.5}.gst-preview{padding:20px;margin-bottom:18px}.gst-row-list{display:grid;gap:8px;max-height:360px;overflow:auto}.gst-preview-row{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:6px 16px;padding:12px;border:1px solid #d8e9df;border-radius:8px;background:#f6fbf7}.gst-preview-row.invalid{border-color:#f0d4d0;background:#fff8f7}.gst-preview-row small{grid-column:1/-1;color:#667080}.gst-actions{display:flex;justify-content:flex-end;gap:10px;margin:14px 0}.gst-counts{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.gst-counts .metric-card strong{font-variant-numeric:tabular-nums}.gst-period-note{font-size:13px;color:#596676}.gst-section-heading{margin-top:28px}.gst-section-heading select{min-width:200px}.gst-record-list{display:grid;gap:14px}.gst-record{padding:20px}.gst-record>header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.gst-record h3{margin:10px 0 4px}.gst-record header p{margin:0;color:#697383;font-size:13px}.gst-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gst-values>div{display:grid;gap:7px;padding:14px;border-radius:9px;background:#f6f7f9;font-size:13px}.gst-values strong{font-size:14px}.gst-reasons{color:#765c1b;font-size:13px}.gst-human-controls,.gst-itc-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #eceef1}.gst-human-controls label{display:grid;gap:6px;font-size:12px;min-width:170px;flex:1}.gst-itc-controls{margin-top:14px}.gst-itc-controls>strong,.gst-itc-controls>span:first-of-type{width:100%}.gst-itc-controls>span{font-size:12px;color:#657080}.gst-audit-list{margin-top:14px;padding:12px;background:#f7f8fa;border-radius:8px}.gst-audit-list p{font-size:12px}.gst-history{padding:18px;margin-top:22px}.gst-history>div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eceef1;font-size:13px}.gst-reconciliation .gst-period{margin-left:auto}@media(max-width:700px){.gst-import-panel,.gst-human-controls,.gst-itc-controls{align-items:stretch}.gst-values{grid-template-columns:1fr}.gst-preview-row{grid-template-columns:1fr}.gst-history>div{display:grid}.gst-reconciliation .gst-period{margin-left:0}}
+.gst-return-workspace { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.gst-registration-form, .gst-return-controls, .gst-return-review-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.gst-registration-form input, .gst-return-controls select { min-width: 12rem; }
+.gst-return-controls label { display: grid; gap: .35rem; }
+.gst-return-history { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--border, #e2e8f0); }
+.gst-return-history .selected { font-weight: 700; text-decoration: underline; }
+.gst-preparation-detail { display: grid; gap: 1rem; border-top: 1px solid var(--border, #e2e8f0); padding-top: 1rem; }
+.gst-preparation-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.gst-preparation-heading h3 { margin: 0; }
+.gst-preparation-heading p { margin: .35rem 0 0; }
+.gst-return-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; }
+.gst-return-issues, .gst-return-sources { display: grid; gap: .65rem; }
+.gst-return-issues h4, .gst-return-sources h4 { margin: 0; }
+.gst-return-subsections { display: grid; gap: .65rem; }
+.gst-return-subsections h4 { margin: 0; }
+.gst-return-category { display: grid; gap: .3rem; padding: .7rem; border: 1px solid var(--border, #e2e8f0); border-radius: .65rem; }
+.gst-return-approval-history { display: grid; gap: .4rem; }
+.gst-return-approval-history h4 { margin: 0; }
+.gst-return-approval-history p { margin: 0; }
+.gst-return-review-actions label { display: grid; gap: .3rem; min-width: 16rem; }
+.gst-return-issues article, .gst-return-sources article { display: grid; gap: .35rem; border: 1px solid var(--border, #e2e8f0); border-radius: .75rem; padding: .75rem; }
+.gst-return-issues article p { margin: 0; }
+.gst-source-id, .gst-return-sources small { color: var(--muted, #64748b); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .gst-preparation-heading { flex-direction: column; } .gst-registration-form > *, .gst-return-controls > * { width: 100%; } }

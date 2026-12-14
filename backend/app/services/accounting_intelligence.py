@@ -264,8 +264,8 @@ def _accounting_proposal(db: Session, company_id: str, invoice: Invoice, job: In
     if gstr is None:
         warnings.append({"code": "GSTR2B_NOT_RECONCILED", "message": "No matching GSTR-2B record was found; purchase recognition remains separate from ITC reconciliation."})
     elif any(abs(_amount(getattr(gstr, field)) - amount) > Decimal("0.01") for field, amount in zip(
-            ("taxable_value", "cgst_amount", "sgst_amount", "igst_amount"),
-            (_amount(invoice.taxable_amount), cgst, sgst, igst))):
+            ("taxable_value", "cgst_amount", "sgst_amount", "igst_amount", "cess_amount"),
+            (_amount(invoice.taxable_amount), cgst, sgst, igst, cess))):
         gstr2b_status = "MISMATCH"
         warnings.append({"code": "GSTR2B_MISMATCH", "message": "GSTR-2B amounts differ from the invoice; reconcile separately. Purchase recognition remains available."})
     else:

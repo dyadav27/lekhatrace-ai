@@ -44,6 +44,7 @@ RULE_VERSIONS = {
     "invoice.classification_incomplete": "1.0",
     "classification.vendor_account_variance": "1.0",
     "bank.unusual_amount": "1.0",
+    "bank.running_balance_movement": "1.0",
 }
 _SPACE = re.compile(r"\s+")
 
@@ -111,7 +112,6 @@ def _run_unmatched(db: Session, company_id: str) -> tuple[list[dict[str, Any]], 
 def _run_duplicate_candidates(db: Session, company_id: str) -> tuple[list[dict[str, Any]], int]:
     rows = db.execute(select(BankTransaction).where(
         BankTransaction.company_id == company_id, BankTransaction.status == "DUPLICATE_CANDIDATE",
-        BankTransaction.debit_paise > 0,
     ).order_by(BankTransaction.transaction_date, BankTransaction.id)).scalars().all()
     findings = []
     for txn in rows:
@@ -154,14 +154,56 @@ def _run_duplicate_candidates(db: Session, company_id: str) -> tuple[list[dict[s
                         candidate_evidence.append({"source_type": "Vendor", "source_id": vendor.id,
                             "field_name": "counterparty", "snapshot": {"name": vendor.legal_name}})
         related = list({(record["source_type"], record["source_id"]): record for record in related}.values())
-        findings.append(_finding("bank.duplicate_candidate", "POTENTIAL_DUPLICATE_PAYMENT", "MEDIUM",
-            "Potential duplicate payment", "The statement import identified a matching reference or a same-date, same-amount, same-description debit without a unique reference. Existing posted-journal reconciliation candidates are included as context where available. Review source records; this is not a confirmed duplicate.",
+        is_debit = txn.debit_paise > 0
+        findings.append(_finding("bank.duplicate_candidate",
+            "POTENTIAL_DUPLICATE_PAYMENT" if is_debit else "POTENTIAL_DUPLICATE_TRANSACTION", "MEDIUM",
+            "Potential duplicate payment" if is_debit else "Potential duplicate bank transaction",
+            "The statement import identified a repeated reference or a same-date, same-amount, same-description transaction without a unique reference. Existing posted-journal reconciliation candidates are included as context where available. Review source records; this is not a confirmed duplicate.",
             related,
             [{**rec, "field_name": "duplicate_signals", "snapshot": {"date": txn.transaction_date, "description": txn.description[:300], "reference": txn.reference_number, "debit_paise": txn.debit_paise, "source_row_number": txn.source_row_number}},
              {"source_type": "BankStatementImportBatch", "source_id": txn.batch_id, "field_name": "source_row", "snapshot": {"row_number": txn.source_row_number}},
              *([account_evidence] if account_evidence else []), *candidate_evidence],
             {"transaction_date": txn.transaction_date, "description": txn.description[:300], "reference": txn.reference_number,
              "debit_paise": txn.debit_paise, "candidate_only": True}, confidence="RULE_SIGNAL"))
+    return findings, len(rows)
+
+
+def _run_running_balance_movement(db: Session, company_id: str) -> tuple[list[dict[str, Any]], int]:
+    rows = db.execute(select(BankTransaction).where(
+        BankTransaction.company_id == company_id,
+    ).order_by(BankTransaction.bank_account_id, BankTransaction.batch_id,
+               BankTransaction.source_row_number, BankTransaction.id)).scalars().all()
+    groups: dict[tuple[str, str], list[BankTransaction]] = {}
+    for row in rows:
+        groups.setdefault((row.bank_account_id, row.batch_id), []).append(row)
+    findings = []
+    for (account_id, batch_id), transactions in groups.items():
+        previous = None
+        for transaction in transactions:
+            if previous is not None and previous.running_balance_paise is not None and transaction.running_balance_paise is not None:
+                expected = previous.running_balance_paise + transaction.signed_amount_paise
+                actual = transaction.running_balance_paise
+                if expected != actual:
+                    current_ref = _reference("BankTransaction", transaction.id)
+                    previous_ref = _reference("BankTransaction", previous.id)
+                    account_ref = _reference("BankAccount", account_id)
+                    difference = actual - expected
+                    findings.append(_finding("bank.running_balance_movement", "BANK_RUNNING_BALANCE_MISMATCH", "MEDIUM",
+                        "Statement running balance does not follow transaction movement",
+                        "The imported row's running balance differs from the previous row balance plus this transaction amount. Verify statement ordering and original values; no accounting record was changed.",
+                        [current_ref, previous_ref, account_ref, _reference("BankStatementImportBatch", batch_id)],
+                        [{**previous_ref, "field_name": "previous_running_balance", "snapshot": {
+                            "source_row_number": previous.source_row_number, "running_balance_paise": previous.running_balance_paise}},
+                         {**current_ref, "field_name": "balance_movement", "snapshot": {
+                            "source_row_number": transaction.source_row_number,
+                            "previous_balance_paise": previous.running_balance_paise,
+                            "transaction_amount_paise": transaction.signed_amount_paise,
+                            "expected_balance_paise": expected, "reported_balance_paise": actual,
+                            "difference_paise": difference, "original_values": transaction.source_data_json}}],
+                        {"bank_account_id": account_id, "batch_id": batch_id,
+                         "expected_balance_paise": expected, "reported_balance_paise": actual,
+                         "difference_paise": difference}))
+            previous = transaction if transaction.running_balance_paise is not None else None
     return findings, len(rows)
 
 
@@ -369,6 +411,7 @@ RULES = [
     ("bank.duplicate_candidate", _run_duplicate_candidates),
     ("bank.multiple_reconciliation_candidates", _run_multiple_candidates),
     ("bank.reconciliation_support_changed", _run_reconciliation_support_changed),
+    ("bank.running_balance_movement", _run_running_balance_movement),
     ("invoice.duplicate_identity_candidate", _run_duplicate_invoice_identity),
     ("invoice.voucher_total_mismatch", lambda db, company: _run_invoice_mismatches(db, company, "invoice.voucher_total_mismatch")),
     ("invoice.line_total_mismatch", lambda db, company: _run_invoice_mismatches(db, company, "invoice.line_total_mismatch")),

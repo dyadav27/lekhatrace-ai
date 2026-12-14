@@ -153,6 +153,13 @@ def upload_document(
             db.add(document)
             operation.status = UploadOperationStatus.UPLOADED.value
             db.flush()
+            from app.services.accounting_workflows import create_for_document
+            workflow = create_for_document(db, company_id=ctx.company_id, document_id=document.id, user_id=ctx.user.id)
+            from app.services.financial_operations import enqueue_event
+            enqueue_event(db, company_id=ctx.company_id, event_type="INVOICE_UPLOADED",
+                source_module="Document", source_record_id=document.id,
+                metadata={"workflow_id": workflow.id, "mime_type": document.mime_type},
+                idempotency_key=f"INVOICE_UPLOADED:{document.id}")
             record_audit_event(
                 db, company_id=ctx.company_id, actor_user_id=ctx.user.id, actor_type="USER",
                 action="DOCUMENT_UPLOADED", entity_type="Document", entity_id=document.id,

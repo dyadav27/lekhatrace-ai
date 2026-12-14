@@ -25,24 +25,22 @@ The exact same file for the same bank account resolves to its existing batch. An
 
 ## Deterministic match rules
 
-The engine evaluates posted journal lines for the linked bank ledger account. Signals include exact amount, bank direction, exact normalized reference in the journal entry/voucher reference text, date proximity, and vendor name in the transaction description. A match requires an exact reference, or exact amount plus matching direction and a date within 30 days. Amount alone is not a match condition.
+The version 2.0 scoring formula, candidate confidence categories, narration and reference normalization, direction checks, exact confirmation requirements, balance comparisons, and duplicate/financial-intelligence rules are documented in [BANK_FEED_INTELLIGENCE.md](BANK_FEED_INTELLIGENCE.md). Scores are rule-strength scores, **not probabilities**, and candidate generation never confirms a match.
 
-Scores are explainable rule-strength scores, **not probabilities**: exact amount (40), direction (20), reference (30), date proximity (0–10), vendor name (10), capped at 100. Categories are `STRONG` (85–100), `POSSIBLE` (60–84), and `WEAK` (0–59). Amount differences and date differences are returned for review.
-
-Only a human can confirm, reject, ignore, investigate, or reopen. Confirmation is one-to-one: a posted journal record cannot be confirmed against a second bank transaction. Partial/split payments are not supported. Reconciliation decisions and import actions append audit events. Re-running matching does not reset rejected candidates or replace confirmed decisions; changed confirmed candidate signals move the reconciliation to `REVIEW_REQUIRED` for human action.
+Only a human can confirm, reject, ignore, investigate, or reopen. Confirmation is one-to-one: a posted journal record cannot be confirmed against a second bank transaction. Partial/split payments are not supported. Reconciliation decisions and import actions append audit events. Re-running matching does not reset rejected candidates or replace confirmed decisions; material changes to confirmed matching evidence move the reconciliation to `REVIEW_REQUIRED`.
 
 ## API outline
 
 - `GET/POST /api/v1/banking/accounts`; `PUT /accounts/{id}`
 - `POST /accounts/{id}/statement-previews`
 - `GET /imports`, `GET /imports/{id}`, `PUT /imports/{id}/mapping`, `POST /imports/{id}/confirm`
-- `GET /transactions` with account, batch, status, and date filters; `GET /transactions/{id}`
+- `GET /intelligence/summary` and `GET /transactions` with account, batch, status, direction, date, and pagination filters; `GET /transactions/{id}`
 - `POST /transactions/{id}/reconcile`, `POST /transactions/{id}/decision`, `GET /transactions/{id}/history`
 
 All resources are company-scoped. Import and decision operations require an owner, accountant, or CA reviewer; bank account administration is restricted to owners and accountants.
 
 ## Database and verification notes
 
-Alembic revision `0009_bank_statement_reconciliation` adds company-scoped accounts, import batches, transactions, candidates, and reconciliations with composite tenant foreign keys, financial/status checks, indexes, and uniqueness protections. The revision was exercised on a disposable SQLite database only. PostgreSQL was not available for runtime verification; its partial unique indexes and composite foreign keys are expected to use PostgreSQL-compatible constructs but remain unverified in that environment.
+Alembic revision `0009_bank_statement_reconciliation` adds company-scoped accounts, import batches, transactions, candidates, and reconciliations with composite tenant foreign keys, financial/status checks, indexes, and uniqueness protections. Revision `0014_bank_match_score_breakdown` adds persisted score components to existing candidates. PostgreSQL row-lock and concurrent uniqueness behavior still requires runtime verification; SQLite ignores `SELECT FOR UPDATE`.
 
 No migration was run against an existing development database. There is no retention/deletion interface for source statements in this milestone; operators should account for private statement files and batch rows in existing backup and retention procedures.

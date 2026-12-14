@@ -103,6 +103,12 @@ def run_processing_job(job_id: str, company_id: str) -> None:
             details_json={"processing_job_id": job.id, "document_id": document.id, "engine": job.engine_name, "validation_issue_count": len(validations)},
         )
         db.commit()
+        try:
+            from app.services.accounting_workflows import advance_for_document
+            advance_for_document(db, company_id=company_id, document_id=document.id)
+        except Exception as workflow_exc:
+            db.rollback()
+            logger.warning("Accounting workflow checkpoint failed (%s)", type(workflow_exc).__name__)
     except Exception as exc:
         db.rollback()
         logger.warning("Invoice processing job failed (%s)", type(exc).__name__)
@@ -128,5 +134,11 @@ def run_processing_job(job_id: str, company_id: str) -> None:
                 details_json={"processing_job_id": job.id, "error_code": job.error_code},
             )
             db.commit()
+            try:
+                from app.services.accounting_workflows import advance_for_document
+                advance_for_document(db, company_id=company_id, document_id=job.document_id)
+            except Exception as workflow_exc:
+                db.rollback()
+                logger.warning("Accounting workflow failure checkpoint failed (%s)", type(workflow_exc).__name__)
     finally:
         db.close()
